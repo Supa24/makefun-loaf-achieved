@@ -8,14 +8,17 @@ file as loaf.png (800x800); running the program writes it to
 /output/entry.png.
 """
 import os
-import shutil
 from pathlib import Path
 
 
 def main() -> None:
     src = Path(__file__).resolve().parent / "loaf.png"
+    data = src.read_bytes()
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("loaf.png is not a PNG")
     os.makedirs("/output", exist_ok=True)
-    shutil.copyfile(src, "/output/entry.png")
+    with open("/output/entry.png", "wb") as fh:
+        fh.write(data)
 
 
 if __name__ == "__main__":
